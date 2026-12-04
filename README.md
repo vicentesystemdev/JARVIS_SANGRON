@@ -39,16 +39,30 @@ y TEST. Imputación y codificación se ajustan solo en entrenamiento, también d
 pliegue de CV. `final_result` nunca es predictor; `id_student` solo identifica grupos.
 El punto de corte se elige en validación por F1 para Logit y por Youden para el árbol.
 
-## Tres entregas ejecutadas
+## Notebooks
 
-1. [Regresión logística](Codigo/02_regresion_logistica.ipynb).
-2. [Árboles de decisión](Codigo/03_arbol_decision.ipynb).
-3. [Evaluación grupal CRISP-DM, entrega 1](h3_03_evaluacion1_grupal_proyecto_crisp.ipynb),
-   en la raíz y con las diez preguntas en el orden de la rúbrica.
+1. [Comprensión del negocio](Codigo/01_entendimiento_negocio.ipynb).
+2. [Regresión logística](Codigo/02_regresion_logistica.ipynb) (H3).
+3. [Árboles de decisión](Codigo/03_arbol_decision.ipynb) (H3).
+4. [K-Means: segmentación estudiantil](Codigo/04_kmeans_segmentacion.ipynb) (H4).
+5. [Evaluación grupal CRISP-DM, entrega 1](Codigo/h3_03_evaluacion1_grupal_proyecto_crisp.ipynb),
+   con las diez preguntas en el orden de la rúbrica.
 
-`Codigo/respuestas_evaluacion.ipynb` conserva el avance, sincronizado con la entrega final.
-Cada entrega incluye su código común y ajusta ambos modelos: no necesita ejecutar otro notebook
+Cada entrega H3 incluye su código común y ajusta ambos modelos: no necesita ejecutar otro notebook
 ni cargar resultados de entrenamientos previos. Las salidas y gráficos están guardados.
+
+## Segmentación con K-Means (H4)
+
+Pregunta: ¿podemos identificar perfiles de carga y trayectoria académica similares en OULAD sin
+usar el abandono para formarlos? Se comparan tres configuraciones sobre las mismas inscripciones:
+**A** créditos e intentos estandarizados, **B** créditos limitados al P99 e intentos agrupados
+(0, 1, 2+) con peso 0,70, y **C** = B + nivel educativo codificado. K se elige entre 2 y 6 con
+Codo, Silhouette, estabilidad (ARI entre semillas) y tamaño mínimo de grupo.
+
+El modelo se entrena solo con TRAIN (misma partición por estudiante del H3) y asigna grupos a
+validación y prueba sin recalcular centroides. `final_result` se consulta solo después, para
+describir la tasa histórica de abandono de cada grupo; no es causalidad ni predicción. Edad,
+sexo, región e IMD se usan para describir los grupos, nunca para definirlos.
 
 ## Resultados verificados
 
@@ -75,7 +89,7 @@ La mejora medida es el efecto del umbral frente a 0,50: Logit aumenta recall de 
 0,6402 y F1 de 0,2819 a 0,5114, con FP de 199 a 1.318. No demuestra una reducción real del abandono.
 Los cortes son políticas distintas; las entregas incluyen también la comparación homogénea a 0,50.
 Las cifras proceden de [resultados calculados](Documentacion/resultados_verificados.json), generados
-por la ejecución independiente y comparados entre los tres notebooks.
+por la ejecución independiente y comparados entre los notebooks H3.
 
 ## Instalación y ejecución (Windows, Python 3.13)
 
@@ -89,32 +103,25 @@ python -m venv .venv
 ```
 
 Elegir el kernel **Python 3 (JARVIS)** y ejecutar **Restart Kernel and Run All Cells**.
-Los notebooks pueden ejecutarse desde la raíz o desde `Codigo`; leen el dataset local.
+Los notebooks se ejecutan desde `Codigo`; leen el dataset local de `Data/`.
 Las versiones instaladas y verificadas en Windows con Python 3.13.0 están fijadas en
 `requirements.txt`, incluidas las dependencias transitivas.
 
-Para reproducir la verificación automática (entrena de nuevo, guarda las salidas y comprueba
-la igualdad de resultados entre las tres entregas):
-
-```powershell
-.\.venv\Scripts\python Codigo/verificar_entregas.py
-```
-
-`Codigo/preparar_entregas.py` reconstruye las celdas desde las explicaciones del commit original
-identificado en la auditoría y `Codigo/metodologia.py`; borra salidas de esos notebooks, por lo
-que después hay que ejecutar el verificador. No es necesario para usar las entregas existentes.
-
 ## Estructura
 
-- `Codigo/`: notebooks de comprensión del negocio, modelos y avance; procedimiento común,
-  preparación de entregas y verificador.
-- `Data/`: dataset OULAD, configuración del target y fuente complementaria de INE.
-- `Documentacion/`: fuentes de datos, auditoría H3 y resultados calculados.
-- `Presentaciones/`: materiales previos del grupo; para métricas H3 usar las entregas ejecutadas.
-- Raíz: entrega CRISP-DM obligatoria, README y dependencias.
+```
+JARVIS_SANGRON/
+├── Codigo/           notebooks 01–04 y evaluación grupal CRISP-DM (H3)
+├── Data/             studentInfo.csv (OULAD), configuración del target y fuente INE
+├── Documentacion/    informe del proyecto, auditoría H3, fuentes de datos y resultados calculados
+├── Presentaciones/   diapositivas del proyecto
+├── README.md
+└── requirements.txt
+```
 
-El archivo `Documentacion/JARVIS_SANGRON_proy_dm_f1_e3.pdf` tenía 0 bytes y se retiró.
-No se encontró el documento verdadero en el proyecto. El PDF de `Presentaciones` es otro material.
+- `Documentacion/INFORME_MINERIA.docx`: informe preliminar del proyecto.
+- `Presentaciones/jARVIS_SANGRON_DIAPOSITIVAS_v2.pptx`: diapositivas del grupo; para métricas
+  usar las salidas de los notebooks ejecutados.
 
 ## Límites y próximos pasos
 
@@ -137,4 +144,4 @@ La meta de negocio necesita evaluar intervenciones reales, por ejemplo con un di
 - [Repositorio y rúbrica del docente](https://github.com/ealaurel/MINERIA_DATOS_2026_2).
 - [Auditoría metodológica y de ejecución](Documentacion/AUDITORIA_H3.md).
 
-El usuario debe entregar en Moodle el enlace a este repositorio y los tres notebooks H3.
+En Moodle se entrega el enlace a este repositorio y los notebooks de cada hito.
